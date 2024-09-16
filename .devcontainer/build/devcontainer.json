@@ -1,0 +1,25 @@
+{
+  "name": "GCC Build",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "USERNAME": "${localEnv:USER}"
+    }
+  },
+  "containerUser": "${localEnv:USER}",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "editorconfig.editorconfi",
+        "kylinideteam.cmake-intellisence",
+        "matepek.vscode-catch2-test-adapter",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools",
+        "seatonjiang.gitmoji-vscode",
+        "streetsidesoftware.code-spell-checker",
+        "twxs.cmake",
+        "xaver.clang-format"
+      ]
+    }
+  }
+}
