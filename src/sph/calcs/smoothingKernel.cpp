@@ -27,6 +27,7 @@ SPH::Calcs::KernelSmooth<1>(std::span<const double, 2> position1,
         frontNumericConstant * std::pow(std::pow(smoothingRadius, 2) -
                                             std::pow(std::abs(left - right), 2),
                                         3);
+    output = std::max(output, 0.0);
   }
 
   return result;
@@ -56,6 +57,7 @@ SPH::Calcs::KernelSmooth<2>(std::span<const double, 2> position1,
     const auto sign = std::signbit(left - right);
     output = frontNumericConstant *
              std::pow(smoothingRadius - std::abs(left - right), 2) * sign;
+    output = std::max(output, 0.0);
   }
 
   return result;
@@ -81,6 +83,7 @@ SPH::Calcs::KernelSmooth<3>(std::span<const double, 2> position1,
   for (auto&& [output, left, right] :
        std::views::zip(result, position1, position2)) {
     output = frontNumericConstant * (smoothingRadius - std::abs(left - right));
+    output = std::max(output, 0.0);
   }
 
   return result;
