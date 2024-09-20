@@ -11,11 +11,17 @@ RUN apt update && \
     cmake \
     curl \
     gdb \
+    libgl1-mesa-dev \
+    libudev-dev \
+    libx11-dev \
+    libxcursor-dev \
+    libxi-dev \
+    libxrandr-dev \
     ninja-build \
     tar \
     unzip \
     zip
-    
+
 # vcpkg
 USER $USERNAME
 WORKDIR /home/$USERNAME
