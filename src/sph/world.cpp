@@ -1,4 +1,6 @@
 #include <random>
+#include <sph/calcs/density.h>
+#include <sph/calcs/gravity.h>
 #include <sph/world.h>
 
 #define UUID_SYSTEM_GENERATOR
@@ -28,8 +30,14 @@ void SPH::World::AddParticle(World& world, SPH::World::Particle&& particle) {
   world.positions.emplace_back(id, std::move(particle.position));
   world.velocities.emplace_back(id, std::move(particle.velocity));
   world.pressures.emplace_back(id, std::move(particle.pressure));
+  world.densities.emplace_back(id, std::move(particle.density));
+  world.masses.emplace_back(id, std::move(particle.mass));
+  world.sizes.emplace_back(id, std::move(particle.size));
 }
 
-void SPH::World::Tick(SPH::World::World& world) { internal::ApplyForces(); }
+void SPH::World::Tick(SPH::World::World& world) {
+  SPH::Calcs::CalculateDensity(world.densities, world.masses, world.positions,
+                               world.sizes);
 
-void SPH::World::internal::ApplyForces() {}
+  SPH::Calcs::ApplyGravity(world.forces, world.masses);
+}

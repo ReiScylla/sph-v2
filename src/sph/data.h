@@ -40,6 +40,12 @@ inline Force operator+(const Force& left, const Force& right) {
   return result;
 }
 
+inline Force operator+=(Force self, const Force other) {
+  self.x += other.x;
+  self.y += other.y;
+  return std::move(self);
+}
+
 template <typename T> struct IDWrapper {
   uuids::uuid id{};
   T data{};

@@ -19,6 +19,7 @@ struct Particle {
   SPH::Values::Position position{};
   SPH::Values::Velocity velocity{};
   SPH::Values::Pressure pressure{};
+  SPH::Values::Density density{};
   SPH::Values::Force force{};
   SPH::Values::Mass mass{};
   SPH::Values::Size size{};
@@ -30,12 +31,4 @@ void AddParticle(SPH::World::World& world, Particle&& particle);
 
 void Tick(SPH::World::World& world);
 
-namespace internal {
-void ApplyForces();
-
-void ApplyPressure(const std::vector<SPH::Values::Mass>& masses,
-                   std::vector<SPH::Values::Density>& densities);
-void ApplyViscosity();
-void ApplyGravity();
-} // namespace internal
 } // namespace SPH::World

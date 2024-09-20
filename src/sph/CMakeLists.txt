@@ -1,6 +1,6 @@
 find_package(stduuid CONFIG REQUIRED)
 
-add_library(sph-lib OBJECT)
+add_library(sph-lib STATIC)
 add_library(sph::lib ALIAS sph-lib)
 
 target_sources(sph-lib
@@ -10,13 +10,14 @@ target_sources(sph-lib
 )
 
 target_link_libraries(sph-lib
-  PRIVATE
-  sph::calcs
-  sph::common
+  PUBLIC
   sph::data
+  sph::calcs
+  PRIVATE
+  sph::common
 )
 
-add_library(sph-data OBJECT)
+add_library(sph-data STATIC)
 add_library(sph::data ALIAS sph-data)
 
 set_target_properties(sph-data PROPERTIES LINKER_LANGUAGE CXX)
