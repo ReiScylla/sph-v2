@@ -1,16 +1,17 @@
 #include <algorithm>
-#include <iostream>
+#include <print>
 #include <ranges>
 #include <sph/calcs/density.h>
 #include <sph/calcs/smoothingKernel.h>
 #include <sph/data.h>
 
-using Densities = std::vector<SPH::Values::IDWrapper<SPH::Values::Density>>;
-using Masses = std::span<SPH::Values::IDWrapper<SPH::Values::Mass>>;
-using Positions = std::span<SPH::Values::IDWrapper<SPH::Values::Position>>;
-using Sizes = std::span<SPH::Values::IDWrapper<SPH::Values::Size>>;
+using Densities = std::span<SPH::Values::IDWrapper<SPH::Values::Density>>;
+using Masses = std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>>;
+using Positions =
+    std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
+using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::CalculateDensity(Densities& densities, Masses masses,
+void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
                                   Positions positions, Sizes sizes) {
 
   // Density is calculated with context of all other particles each frame. Thus
@@ -26,7 +27,7 @@ void SPH::Calcs::CalculateDensity(Densities& densities, Masses masses,
         std::begin(positions), std::end(positions),
         [currentId](const auto& other) { return other.id == currentId; });
     if (currentPosition == std::end(positions)) {
-      std::cout << "Invalid ID provided\n";
+      std::print("Invalid ID provided");
       return;
     }
 
@@ -39,11 +40,15 @@ void SPH::Calcs::CalculateDensity(Densities& densities, Masses masses,
     for (const auto& [mass, position, size] :
          std::views::zip(masses, positions, sizes) |
              std::views::filter(idNotEqual)) {
-      const auto distance =
-          SPH::Values::Distance(currentPosition->data, position.data);
-      density.data +=
-          mass.data * SPH::Calcs::ApplyKernel(distance, size.data,
-                                              SPH::Calcs::NormalizedSquareMax);
+
+      const auto smoothedWeight = SPH::Calcs::KernelSmooth<0>(
+          currentPosition->data, position.data, size.data);
+
+      const std::complex smoothedPreMagnitude = {std::get<0>(smoothedWeight),
+                                                 std::get<1>(smoothedWeight)};
+
+      const auto smoothedScalar = std::abs(smoothedPreMagnitude);
+      density.data += smoothedScalar;
     };
   }
 }

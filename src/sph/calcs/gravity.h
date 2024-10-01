@@ -9,6 +9,6 @@ constexpr auto Gravity{-9.81};
 } // namespace Constants
 
 void ApplyGravity(
-    std::vector<SPH::Values::IDWrapper<SPH::Values::Force>>& forces,
-    std::span<SPH::Values::IDWrapper<SPH::Values::Mass>> masses);
+    std::span<SPH::Values::IDWrapper<SPH::Values::Force>> forces,
+    std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>> masses);
 } // namespace SPH::Calcs

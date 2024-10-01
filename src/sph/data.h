@@ -12,7 +12,6 @@ namespace SPH::Values {
 typedef double Mass;
 typedef double Pressure;
 typedef double Density;
-typedef double Velocity;
 typedef double Size;
 
 struct Position {
@@ -20,13 +19,19 @@ struct Position {
   double y{};
 };
 
-inline double Distance(const Position& start, const Position& end) {
-  // This implementation uses a complex number for the implementation as
-  // calculating its magnitude uses the same calculations and is built into the
-  // language.
-  std::complex<double> difference = {end.x - start.x, end.y - start.y};
-  return std::abs(difference);
-}
+struct Velocity {
+  double x{};
+  double y{};
+};
+
+// inline double Distance(const Position& start, const Position& end) {
+//   // This implementation uses a complex number for the implementation as
+//   // calculating its magnitude uses the same calculations and is built into
+//   the
+//   // language.
+//   std::complex<double> difference = {end.x - start.x, end.y - start.y};
+//   return std::abs(difference);
+// }
 
 struct Force {
   double x{};
@@ -43,7 +48,7 @@ inline Force operator+(const Force& left, const Force& right) {
 inline Force operator+=(Force self, const Force other) {
   self.x += other.x;
   self.y += other.y;
-  return std::move(self);
+  return self;
 }
 
 template <typename T> struct IDWrapper {

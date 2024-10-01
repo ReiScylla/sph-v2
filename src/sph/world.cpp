@@ -12,7 +12,7 @@ void SPH::World::ReservePopulation(World& world, unsigned int size) {
   world.forces.reserve(size);
   world.masses.reserve(size);
   world.positions.reserve(size);
-  world.pressures.reserve(size);
+  // world.pressures.reserve(size);
   world.velocities.reserve(size);
 }
 
@@ -29,8 +29,8 @@ void SPH::World::AddParticle(World& world, SPH::World::Particle&& particle) {
   world.forces.emplace_back(id, std::move(particle.force));
   world.positions.emplace_back(id, std::move(particle.position));
   world.velocities.emplace_back(id, std::move(particle.velocity));
-  world.pressures.emplace_back(id, std::move(particle.pressure));
-  world.densities.emplace_back(id, std::move(particle.density));
+  // world.pressures.emplace_back(id, std::move(particle.pressure));
+  world.densities.emplace_back(id, 0.0);
   world.masses.emplace_back(id, std::move(particle.mass));
   world.sizes.emplace_back(id, std::move(particle.size));
 }

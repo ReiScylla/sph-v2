@@ -12,6 +12,8 @@ target_sources(sph-calcs
   pressure.h
   smoothingKernel.cpp
   smoothingKernel.h
+  viscosity.cpp
+  viscosity.h
 
 )
 

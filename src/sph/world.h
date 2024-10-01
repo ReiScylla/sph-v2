@@ -10,7 +10,6 @@ struct World {
   std::vector<SPH::Values::IDWrapper<SPH::Values::Force>> forces{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Mass>> masses{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Position>> positions{};
-  std::vector<SPH::Values::IDWrapper<SPH::Values::Pressure>> pressures{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Size>> sizes{};
 };
@@ -18,8 +17,6 @@ struct World {
 struct Particle {
   SPH::Values::Position position{};
   SPH::Values::Velocity velocity{};
-  SPH::Values::Pressure pressure{};
-  SPH::Values::Density density{};
   SPH::Values::Force force{};
   SPH::Values::Mass mass{};
   SPH::Values::Size size{};
