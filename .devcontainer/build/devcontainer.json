@@ -3,7 +3,8 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      "USERNAME": "${localEnv:USER}"
+      "USERNAME": "${localEnv:USER}",
+      "GITLAB_API_TOKEN": "${localEnv:SPH_V2_API_TOKEN}"
     }
   },
   "containerUser": "${localEnv:USER}",
