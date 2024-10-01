@@ -19,6 +19,12 @@
       "environment": {
         "VCPKG_BINARY_SOURCES": "clear;nuget,gitlab-nuget,readwrite"
       }
+    },
+    {
+      "name": "gcc",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-Werror -Wall -Wextra"
       }
     },
     {
@@ -34,6 +40,7 @@
       "description": "Debug build compiled with GCC",
       "inherits": [
         "vcpkg",
+        "gcc",
         "common"
       ],
       "hidden": false,
@@ -48,6 +55,7 @@
       "hidden": false,
       "inherits": [
         "vcpkg",
+        "gcc",
         "common"
       ],
       "cacheVariables": {
@@ -71,11 +79,11 @@
       "steps": [
         {
           "type": "configure",
-          "name": "default"
+          "name": "gcc-debug"
         },
         {
           "type": "build",
-          "name": "default"
+          "name": "debug"
         }
       ]
     }
