@@ -14,11 +14,11 @@ RUN apt update && \
     gdb \
     libgl1-mesa-dev \
     libglu1-mesa-dev \
+    libudev-dev \
     libx11-dev \
     libxcursor-dev \
     libxi-dev \
-    libxinerama-dev \
-    libxmu-dev \
+    libxrandr-dev \
     mono-complete \
     ninja-build \
     pkg-config \
