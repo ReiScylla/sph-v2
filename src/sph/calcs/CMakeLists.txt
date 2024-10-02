@@ -5,9 +5,9 @@ target_sources(sph-calcs
   PRIVATE
   density.cpp
   density.h
+  force.h
   gravity.cpp
   gravity.h
-  integrate.h
   pressure.cpp
   pressure.h
   smoothingKernel.cpp
