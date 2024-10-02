@@ -4,6 +4,7 @@
     "bgfx",
     "gtest",
     "glfw3",
-    "stduuid"
+    "stduuid",
+    "sfml"
   ]
 }
