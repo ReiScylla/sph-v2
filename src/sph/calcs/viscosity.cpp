@@ -14,9 +14,10 @@ using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void ApplyViscosityForce(double viscosityConstant, Forces forces,
-                         Densities densities, Velocities velocities,
-                         Masses masses, Positions positions, Sizes sizes) {
+void SPH::Calcs::ApplyViscosityForce(double viscosityConstant, Forces forces,
+                                     Densities densities, Velocities velocities,
+                                     Masses masses, Positions positions,
+                                     Sizes sizes) {
 
   for (auto&& force : forces) {
 
