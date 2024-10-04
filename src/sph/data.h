@@ -1,11 +1,9 @@
 #pragma once
 
-#define UUID_SYSTEM_GENERATOR
-#include <stduuid/uuid.h>
-
 #include <array>
 #include <complex>
 #include <cstdint>
+#include <stduuid/uuid.h>
 
 namespace SPH::Values {
 

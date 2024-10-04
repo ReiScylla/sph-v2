@@ -2,6 +2,7 @@
 #include <random>
 #include <ranges>
 #include <rendering/renderer.h>
+#include <sph/uuid.h>
 #include <sph/world.h>
 
 struct Bounds {
@@ -33,16 +34,17 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
 }
 
 int main() {
-
   SPH::World::World world{};
+  SPH::data::UUID::Generator uuidGenerator{};
 
-  auto particles = CreateParticles({0.0, 0.0, 800.0, 600.0}, 4000);
+  constexpr auto particleCount = 400u;
+  auto particles = CreateParticles({0.0, 0.0, 800.0, 600.0}, particleCount);
 
+  SPH::World::ReservePopulation(world, particleCount);
   for (auto& particle : particles) {
 
-    SPH::World::AddParticle(world, std::move(particle));
+    SPH::World::AddParticle(world, std::move(particle), uuidGenerator);
   }
-  // SPH::World::Tick(world);
 
   Rendering::WindowProperties windowProperties{};
 

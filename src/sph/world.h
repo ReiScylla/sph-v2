@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sph/data.h>
+#include <sph/uuid.h>
 #include <vector>
 
 namespace SPH::World {
@@ -24,7 +25,8 @@ struct Particle {
 
 void ReservePopulation(World& world, unsigned int size);
 
-void AddParticle(SPH::World::World& world, Particle&& particle);
+void AddParticle(SPH::World::World& world, Particle&& particle,
+                 SPH::data::UUID::Generator& generator);
 
 void Tick(SPH::World::World& world);
 

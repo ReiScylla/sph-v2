@@ -25,6 +25,7 @@ set_target_properties(sph-data PROPERTIES LINKER_LANGUAGE CXX)
 target_sources(sph-data
   PRIVATE
   data.h
+  uuid.h
 )
 
 target_link_libraries(sph-data
