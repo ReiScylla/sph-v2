@@ -33,6 +33,7 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
   return result;
 }
 
+// :3
 int main() {
   SPH::World::World world{};
   SPH::data::UUID::Generator uuidGenerator{};
