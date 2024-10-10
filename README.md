@@ -34,3 +34,4 @@ Code is provided as-is and is expected to receive no support.
 - https://personal.ems.psu.edu/~fkd/courses/EGEE520/2017Deliverables/SPH_2017.pdf
 - https://royalsocietypublishing.org/doi/10.1098/rspa.2019.0801
 - https://www.youtube.com/watch?v=SQPCXzqH610
+- https://gafferongames.com/post/integration_basics/
