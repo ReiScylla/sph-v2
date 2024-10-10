@@ -17,6 +17,7 @@
   "customizations": {
     "vscode": {
       "extensions": [
+        "eamodio.gitlens",
         "editorconfig.editorconfi",
         "kylinideteam.cmake-intellisence",
         "matepek.vscode-catch2-test-adapter",
