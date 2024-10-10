@@ -3,6 +3,7 @@
     "backbuffer",
     "bgfx",
     "glfw",
+    "timestep",
     "vcpkg",
     "vsync"
   ]
