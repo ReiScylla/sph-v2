@@ -5,19 +5,21 @@
 #include <sph/calcs/smoothingKernel.h>
 #include <sph/data.h>
 
-using Forces = std::span<SPH::Values::IDWrapper<SPH::Values::Force>>;
+using Accelerations =
+    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>>;
 using Densities = std::span<const SPH::Values::IDWrapper<SPH::Values::Density>>;
 using Masses = std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>>;
 using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::ApplyPressureForce(double restingDensity, Forces forces,
+void SPH::Calcs::ApplyPressureForce(double restingDensity,
+                                    Accelerations accelerations,
                                     Densities densities, Masses masses,
                                     Positions positions, Sizes sizes) {
 
-  for (auto&& force : forces) {
-    const auto currentId = force.id;
+  for (auto&& acceleration : accelerations) {
+    const auto currentId = acceleration.id;
 
     const auto currentPosition = std::find_if(
         std::begin(positions), std::end(positions),
@@ -34,19 +36,31 @@ void SPH::Calcs::ApplyPressureForce(double restingDensity, Forces forces,
       return;
     }
 
+    const auto idNotEqual = [currentId](auto other) {
+      return std::get<0>(other).id != currentId &&
+             std::get<1>(other).id != currentId &&
+             std::get<2>(other).id != currentId;
+    };
+
     for (const auto [density, mass, position, size] :
-         std::views::zip(densities, masses, positions, sizes)) {
+         std::views::zip(densities, masses, positions, sizes) |
+             std::views::filter(idNotEqual)) {
 
-      // The gradient of the given smoothing kernel is used here.
-      const auto smoothedWeight = SPH::Calcs::KernelSmooth<1>(
-          currentPosition->data, position.data, size.data);
+      if (density.data != 0.0 && currentDensity->data != 0.0) {
 
-      const auto densityTerm =
-          (currentDensity->data - restingDensity) /
-              std::pow(currentDensity->data, 2) +
-          (density.data - restingDensity) / std::pow(density.data, 2);
-      force.data.x += mass.data * densityTerm * std::get<0>(smoothedWeight);
-      force.data.y += mass.data * densityTerm * std::get<1>(smoothedWeight);
+        // The gradient of the given smoothing kernel is used here.
+        const auto smoothedWeight = SPH::Calcs::KernelSmooth<1>(
+            currentPosition->data, position.data, size.data);
+
+        const auto densityTerm =
+            (currentDensity->data - restingDensity) /
+                std::pow(currentDensity->data, 2) +
+            (density.data - restingDensity) / std::pow(density.data, 2);
+        acceleration.data.x +=
+            mass.data * densityTerm * std::get<0>(smoothedWeight);
+        acceleration.data.y +=
+            mass.data * densityTerm * std::get<1>(smoothedWeight);
+      }
     }
   }
 }

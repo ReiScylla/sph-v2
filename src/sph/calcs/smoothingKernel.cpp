@@ -20,16 +20,17 @@ SPH::Calcs::KernelSmooth<0>(const SPH::Values::Position& left,
   const auto frontNumericConstant =
       315.0 / (64.0 * std::numbers::pi * std::pow(smoothingRadius, 9));
 
+  // A complex number is used to to easy access to std::abs() acting as a
+  // euclidean distance functions.
+  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+
   std::array<double, 2> result{};
 
   std::get<0>(result) = frontNumericConstant *
                         std::pow(std::pow(smoothingRadius, 2) -
-                                     std::pow(std::abs(left.x - right.x), 2),
+                                     std::pow(std::abs(differenceVector), 2),
                                  3);
-  std::get<1>(result) = frontNumericConstant *
-                        std::pow(std::pow(smoothingRadius, 2) -
-                                     std::pow(std::abs(left.y - right.y), 2),
-                                 3);
+  std::get<1>(result) = std::get<0>(result);
 
   for (auto& element : result) {
     element = std::max(element, 0.0);
@@ -51,32 +52,31 @@ SPH::Calcs::KernelSmooth<1>(const SPH::Values::Position& left,
   //   r  = position1
   //   ro = position2
   //
-  // The "(r-ro)/||r-ro||" is simplified to std::signbit(r-ro)
 
   const auto frontNumericConstant =
       -45.0 / (std::numbers::pi * std::pow(smoothingRadius, 6));
 
+  // A complex number is used to to easy access to std::abs() acting as a
+  // euclidean distance functions.
+  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+
   std::array<double, 2> result{};
 
-  const auto signX = std::signbit(left.x - right.x) ? 1.0 : -1.0;
   std::get<0>(result) =
       frontNumericConstant *
-      std::pow(smoothingRadius - std::abs(left.x - right.x), 2) * signX;
-  const auto signY = std::signbit(left.y - right.y) ? 1.0 : -1.0;
+      std::pow(smoothingRadius - std::abs(differenceVector), 2) *
+      (left.x - right.x) / std::abs(differenceVector);
+
   std::get<1>(result) =
       frontNumericConstant *
-      std::pow(smoothingRadius - std::abs(left.y - right.y), 2) * signY;
-
-  for (auto& element : result) {
-    element = std::max(element, 0.0);
-  }
+      std::pow(smoothingRadius - std::abs(differenceVector), 2) *
+      (left.y - right.y) / std::abs(differenceVector);
 
   return result;
 }
 
 // Smoothing kernel equations directly used from the following source:
 // https://www.youtube.com/watch?v=SQPCXzqH610
-
 template <>
 std::array<double, 2>
 SPH::Calcs::KernelSmooth<2>(const SPH::Values::Position& left,
@@ -90,16 +90,15 @@ SPH::Calcs::KernelSmooth<2>(const SPH::Values::Position& left,
   const auto frontNumericConstant =
       45.0 / (std::numbers::pi * std::pow(smoothingRadius, 6));
 
+  // A complex number is used to to easy access to std::abs() acting as a
+  // euclidean distance functions.
+  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+
   std::array<double, 2> result{};
 
   std::get<0>(result) =
-      frontNumericConstant * (smoothingRadius - std::abs(left.x - right.x));
-  std::get<1>(result) =
-      frontNumericConstant * (smoothingRadius - std::abs(left.y - right.y));
-
-  for (auto& element : result) {
-    element = std::max(element, 0.0);
-  }
+      frontNumericConstant * (smoothingRadius - std::abs(differenceVector));
+  std::get<1>(result) = std::get<0>(result);
 
   return result;
 }

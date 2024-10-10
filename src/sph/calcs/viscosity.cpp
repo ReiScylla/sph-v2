@@ -5,7 +5,8 @@
 #include <sph/calcs/viscosity.h>
 #include <sph/data.h>
 
-using Forces = std::span<SPH::Values::IDWrapper<SPH::Values::Force>>;
+using Accelerations =
+    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>>;
 using Densities = std::span<const SPH::Values::IDWrapper<SPH::Values::Density>>;
 using Velocities =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Velocity>>;
@@ -14,14 +15,15 @@ using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::ApplyViscosityForce(double viscosityConstant, Forces forces,
+void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
+                                     Accelerations accelerations,
                                      Densities densities, Velocities velocities,
                                      Masses masses, Positions positions,
                                      Sizes sizes) {
 
-  for (auto&& force : forces) {
+  for (auto&& acceleration : accelerations) {
 
-    const auto currentId = force.id;
+    const auto currentId = acceleration.id;
 
     const auto currentPosition = std::find_if(
         std::begin(positions), std::end(positions),
@@ -58,9 +60,9 @@ void SPH::Calcs::ApplyViscosityForce(double viscosityConstant, Forces forces,
       const auto smoothedWeight = SPH::Calcs::KernelSmooth<2>(
           currentPosition->data, position.data, size.data);
 
-      force.data.x +=
+      acceleration.data.x +=
           frontConstant * velocityTermX * std::get<0>(smoothedWeight);
-      force.data.y +=
+      acceleration.data.y +=
           frontConstant * velocityTermY * std::get<1>(smoothedWeight);
     }
   }

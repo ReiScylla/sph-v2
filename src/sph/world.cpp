@@ -1,6 +1,7 @@
 #include <random>
 #include <sph/calcs/density.h>
 #include <sph/calcs/gravity.h>
+#include <sph/calcs/integrate.h>
 #include <sph/calcs/pressure.h>
 #include <sph/calcs/viscosity.h>
 #include <sph/world.h>
@@ -10,7 +11,7 @@ using SPH::World::World;
 
 void SPH::World::ReservePopulation(World& world, unsigned int size) {
   world.densities.reserve(size);
-  world.forces.reserve(size);
+  world.accelerations.reserve(size);
   world.masses.reserve(size);
   world.positions.reserve(size);
   world.sizes.reserve(size);
@@ -23,23 +24,32 @@ void SPH::World::AddParticle(World& world, SPH::World::Particle&& particle,
   const auto id = generator.Generate();
 
   world.densities.emplace_back(id, 0.0);
-  world.forces.emplace_back(id, std::move(particle.force));
+  world.accelerations.emplace_back(id, std::move(particle.acceleration));
   world.masses.emplace_back(id, std::move(particle.mass));
   world.positions.emplace_back(id, std::move(particle.position));
   world.sizes.emplace_back(id, std::move(particle.size));
   world.velocities.emplace_back(id, std::move(particle.velocity));
 }
 
-void SPH::World::Tick(SPH::World::World& world) {
-  SPH::Calcs::CalculateDensity(world.densities, world.masses, world.positions,
-                               world.sizes);
+void SPH::World::Tick(double timestep, SPH::World::World& world) {
 
-  SPH::Calcs::ApplyPressureForce(1.0, world.forces, world.densities,
-                                 world.masses, world.positions, world.sizes);
+  for (auto&& acceleration : world.accelerations) {
+    acceleration.data = {0.0, 0.0};
+  }
 
-  SPH::Calcs::ApplyViscosityForce(2.0, world.forces, world.densities,
-                                  world.velocities, world.densities,
-                                  world.positions, world.densities);
+  // SPH::Calcs::CalculateDensity(world.densities, world.masses,
+  // world.positions,
+  //                              world.sizes);
 
-  SPH::Calcs::ApplyGravity(world.forces, world.masses);
+  // SPH::Calcs::ApplyPressureForce(1.0, world.accelerations, world.densities,
+  //                                world.masses, world.positions, world.sizes);
+
+  // SPH::Calcs::ApplyViscosityForce(2.0, world.accelerations, world.densities,
+  //                                 world.velocities, world.densities,
+  //                                 world.positions, world.densities);
+
+  SPH::Calcs::ApplyGravity(world.accelerations, world.masses);
+
+  SPH::Calcs::IntegratePosition(timestep, world.positions, world.velocities,
+                                world.accelerations);
 }

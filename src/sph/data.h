@@ -22,28 +22,20 @@ struct Velocity {
   double y{};
 };
 
-// inline double Distance(const Position& start, const Position& end) {
-//   // This implementation uses a complex number for the implementation as
-//   // calculating its magnitude uses the same calculations and is built into
-//   the
-//   // language.
-//   std::complex<double> difference = {end.x - start.x, end.y - start.y};
-//   return std::abs(difference);
-// }
-
-struct Force {
+struct Acceleration {
   double x{};
   double y{};
 };
 
-inline Force operator+(const Force& left, const Force& right) {
-  Force result;
+inline Acceleration operator+(const Acceleration& left,
+                              const Acceleration& right) {
+  Acceleration result;
   result.x = left.x + right.x;
   result.y = left.y + right.y;
   return result;
 }
 
-inline Force operator+=(Force self, const Force other) {
+inline Acceleration operator+=(Acceleration self, const Acceleration other) {
   self.x += other.x;
   self.y += other.y;
   return self;

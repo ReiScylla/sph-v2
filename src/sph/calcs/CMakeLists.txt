@@ -5,6 +5,7 @@ target_sources(sph-calcs
   PRIVATE
   density.cpp
   density.h
+  integrate.cpp
   integrate.h
   gravity.cpp
   gravity.h

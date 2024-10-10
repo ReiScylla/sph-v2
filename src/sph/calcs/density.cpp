@@ -14,13 +14,13 @@ using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
                                   Positions positions, Sizes sizes) {
 
-  // Density is calculated with context of all other particles each frame. Thus
-  // reset the value to be recalculated.
-  std::for_each(std::begin(densities), std::end(densities),
-                [](auto& density) { density.data = 0.0; });
-
   // Understood that this is n^2. Will optimize later.
   for (auto&& density : densities) {
+    // Density is calculated with context of all other particles each frame.
+    // Thus reset the value to be recalculated.
+    constexpr auto baselineDensity = 0.0;
+    density.data = baselineDensity;
+
     const auto& currentId = density.id;
 
     const auto currentPosition = std::find_if(

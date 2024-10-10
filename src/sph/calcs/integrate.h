@@ -2,4 +2,13 @@
 #include <span>
 #include <sph/data.h>
 
-void IntegratePosition()
+namespace SPH::Calcs {
+// Integration using semi-implicit euler integration.
+// https://gafferongames.com/post/integration_basics/
+void IntegratePosition(
+    double timestep,
+    std::span<SPH::Values::IDWrapper<SPH::Values::Position>> positions,
+    std::span<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities,
+    std::span<const SPH::Values::IDWrapper<SPH::Values::Acceleration>>
+        accelerations);
+} // namespace SPH::Calcs
