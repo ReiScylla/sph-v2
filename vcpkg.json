@@ -1,10 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "dependencies": [
-    "bgfx",
-    "gtest",
+    "eigen3",
     "glfw3",
-    "stduuid",
-    "sfml"
+    "gtest",
+    "sfml",
+    "stduuid"
   ]
 }
