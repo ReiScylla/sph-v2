@@ -3,6 +3,8 @@ add_library(sph::calcs ALIAS sph-calcs)
 
 target_sources(sph-calcs
   PRIVATE
+  collision.cpp
+  collision.h
   density.cpp
   density.h
   integrate.cpp
@@ -15,7 +17,6 @@ target_sources(sph-calcs
   smoothingKernel.h
   viscosity.cpp
   viscosity.h
-
 )
 
 target_link_libraries(sph-calcs

@@ -1,3 +1,4 @@
+#include <Eigen/Core>
 #include <algorithm>
 #include <print>
 #include <ranges>
@@ -52,14 +53,17 @@ void SPH::Calcs::ApplyPressureForce(double restingDensity,
         const auto smoothedWeight = SPH::Calcs::KernelSmooth<1>(
             currentPosition->data, position.data, size.data);
 
+        Eigen::Map<Eigen::Vector2d> accelerationVector(
+            acceleration.data.data());
+        Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(
+            smoothedWeight.data());
+
         const auto densityTerm =
             (currentDensity->data - restingDensity) /
                 std::pow(currentDensity->data, 2) +
             (density.data - restingDensity) / std::pow(density.data, 2);
-        acceleration.data.x +=
-            mass.data * densityTerm * std::get<0>(smoothedWeight);
-        acceleration.data.y +=
-            mass.data * densityTerm * std::get<1>(smoothedWeight);
+
+        accelerationVector = -mass.data * densityTerm * smoothedWeightVector;
       }
     }
   }

@@ -5,7 +5,7 @@
 namespace SPH::Calcs {
 namespace Constants {
 // Gravity is provided in the unit meters/second²
-constexpr auto Gravity{-9.81};
+constexpr auto Gravity{9.81};
 } // namespace Constants
 
 void ApplyGravity(

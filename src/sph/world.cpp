@@ -1,4 +1,6 @@
 #include <random>
+#include <ranges>
+#include <sph/calcs/collision.h>
 #include <sph/calcs/density.h>
 #include <sph/calcs/gravity.h>
 #include <sph/calcs/integrate.h>
@@ -37,18 +39,23 @@ void SPH::World::Tick(double timestep, SPH::World::World& world) {
     acceleration.data = {0.0, 0.0};
   }
 
-  // SPH::Calcs::CalculateDensity(world.densities, world.masses,
-  // world.positions,
-  //                              world.sizes);
+  SPH::Calcs::CalculateDensity(world.densities, world.masses, world.positions,
+                               world.sizes);
 
-  // SPH::Calcs::ApplyPressureForce(1.0, world.accelerations, world.densities,
-  //                                world.masses, world.positions, world.sizes);
+  SPH::Calcs::ApplyPressureForce(1e-6, world.accelerations, world.densities,
+                                 world.masses, world.positions, world.sizes);
 
   // SPH::Calcs::ApplyViscosityForce(2.0, world.accelerations, world.densities,
   //                                 world.velocities, world.densities,
   //                                 world.positions, world.densities);
 
   SPH::Calcs::ApplyGravity(world.accelerations, world.masses);
+
+  for (auto&& [position, velocity, acceleration] : std::views::zip(
+           world.positions, world.velocities, world.accelerations)) {
+    SPH::Calcs::CheckCollisions(world.bounds, timestep, position.data,
+                                velocity.data, acceleration.data);
+  }
 
   SPH::Calcs::IntegratePosition(timestep, world.positions, world.velocities,
                                 world.accelerations);

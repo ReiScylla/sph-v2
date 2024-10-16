@@ -1,3 +1,4 @@
+#include <Eigen/Core>
 #include <algorithm>
 #include <print>
 #include <ranges>
@@ -49,10 +50,14 @@ void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
 
     for (const auto [density, velocity, mass, position, size] :
          std::views::zip(densities, velocities, masses, positions, sizes)) {
-      const auto velocityTermX =
-          (velocity.data.x - currentVelocity->data.x) / density.data;
-      const auto velocityTermY =
-          (velocity.data.y - currentVelocity->data.y) / density.data;
+
+      Eigen::Map<Eigen::Vector2d> accelerationVector(acceleration.data.data());
+      Eigen::Map<const Eigen::Vector2d> currentVelocityVector(
+          currentVelocity->data.data());
+      Eigen::Map<const Eigen::Vector2d> velocityVector(velocity.data.data());
+
+      const Eigen::Vector2d velocityTerm =
+          (velocityVector - currentVelocityVector) / density.data;
       const auto frontConstant =
           viscosityConstant * mass.data / currentDensity->data;
 
@@ -60,10 +65,11 @@ void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
       const auto smoothedWeight = SPH::Calcs::KernelSmooth<2>(
           currentPosition->data, position.data, size.data);
 
-      acceleration.data.x +=
-          frontConstant * velocityTermX * std::get<0>(smoothedWeight);
-      acceleration.data.y +=
-          frontConstant * velocityTermY * std::get<1>(smoothedWeight);
+      Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(
+          smoothedWeight.data());
+
+      accelerationVector +=
+          frontConstant * (velocityTerm.cwiseProduct(smoothedWeightVector));
     }
   }
 }

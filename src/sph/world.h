@@ -1,5 +1,6 @@
 #pragma once
 
+#include <sph/collision.h>
 #include <sph/data.h>
 #include <sph/uuid.h>
 #include <vector>
@@ -14,6 +15,8 @@ struct World {
   std::vector<SPH::Values::IDWrapper<SPH::Values::Position>> positions{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Size>> sizes{};
+
+  SPH::Collision::Box bounds{};
 };
 
 struct Particle {

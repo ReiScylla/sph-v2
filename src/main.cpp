@@ -22,10 +22,10 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
 
   for (auto index = 0u; index < particleCount; index++) {
     SPH::World::Particle particle;
-    particle.position.x = randomX(rng);
-    particle.position.y = randomY(rng);
+    particle.position[0] = randomX(rng);
+    particle.position[1] = randomY(rng);
     particle.mass = 1.0;
-    particle.size = 1.0;
+    particle.size = 10.0;
     result.push_back(std::move(particle));
   }
   return result;
@@ -44,6 +44,8 @@ int main() {
     SPH::World::AddParticle(world, std::move(particle), uuidGenerator);
   }
 
+  world.bounds = {0.0, 0.0, 8.0, 6.0};
+
   Rendering::WindowProperties windowProperties{};
 
   Rendering::Renderer renderer(std::move(windowProperties));
@@ -51,15 +53,17 @@ int main() {
   sf::CircleShape circle{};
   circle.setFillColor(sf::Color::Magenta);
 
-  constexpr auto worldScaleFactor = 10.0;
+  constexpr auto worldScaleFactor = 1.0;
 
   renderer.drawCall = [&world, &circle](auto& window) {
     for (const auto& [position, size] :
          std::views::zip(world.positions, world.sizes)) {
       circle.setRadius(static_cast<float>(size.data * worldScaleFactor));
+      circle.setOrigin(static_cast<float>(size.data * worldScaleFactor / 2.0),
+                       static_cast<float>(size.data * worldScaleFactor / 2.0));
       circle.setPosition(
-          {static_cast<float>(position.data.x * worldScaleFactor),
-           static_cast<float>(position.data.y * worldScaleFactor)});
+          {static_cast<float>(position.data[0] * worldScaleFactor),
+           static_cast<float>(position.data[1] * worldScaleFactor)});
 
       // Set the particle color to a pseudo-random value.
       const auto idBytes = position.id.as_bytes();

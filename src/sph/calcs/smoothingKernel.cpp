@@ -1,3 +1,4 @@
+#include <Eigen/Core>
 #include <cmath>
 #include <numbers>
 #include <ranges>
@@ -20,16 +21,17 @@ SPH::Calcs::KernelSmooth<0>(const SPH::Values::Position& left,
   const auto frontNumericConstant =
       315.0 / (64.0 * std::numbers::pi * std::pow(smoothingRadius, 9));
 
-  // A complex number is used to to easy access to std::abs() acting as a
-  // euclidean distance functions.
-  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+  Eigen::Map<const Eigen::Vector2d> leftVector(left.data());
+  Eigen::Map<const Eigen::Vector2d> rightVector(right.data());
+
+  const auto differenceVector = leftVector - rightVector;
 
   std::array<double, 2> result{};
 
-  std::get<0>(result) = frontNumericConstant *
-                        std::pow(std::pow(smoothingRadius, 2) -
-                                     std::pow(std::abs(differenceVector), 2),
-                                 3);
+  std::get<0>(result) =
+      frontNumericConstant * std::pow(std::pow(smoothingRadius, 2) -
+                                          std::pow(differenceVector.norm(), 2),
+                                      3);
   std::get<1>(result) = std::get<0>(result);
 
   for (auto& element : result) {
@@ -56,21 +58,17 @@ SPH::Calcs::KernelSmooth<1>(const SPH::Values::Position& left,
   const auto frontNumericConstant =
       -45.0 / (std::numbers::pi * std::pow(smoothingRadius, 6));
 
-  // A complex number is used to to easy access to std::abs() acting as a
-  // euclidean distance functions.
-  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+  Eigen::Map<const Eigen::Vector2d> leftVector(left.data());
+  Eigen::Map<const Eigen::Vector2d> rightVector(right.data());
+
+  const auto differenceVector = leftVector - rightVector;
 
   std::array<double, 2> result{};
+  Eigen::Map<Eigen::Vector2d> resultVector(result.data());
 
-  std::get<0>(result) =
-      frontNumericConstant *
-      std::pow(smoothingRadius - std::abs(differenceVector), 2) *
-      (left.x - right.x) / std::abs(differenceVector);
-
-  std::get<1>(result) =
-      frontNumericConstant *
-      std::pow(smoothingRadius - std::abs(differenceVector), 2) *
-      (left.y - right.y) / std::abs(differenceVector);
+  resultVector = frontNumericConstant *
+                 std::pow(smoothingRadius - differenceVector.norm(), 2) *
+                 differenceVector.normalized();
 
   return result;
 }
@@ -90,14 +88,15 @@ SPH::Calcs::KernelSmooth<2>(const SPH::Values::Position& left,
   const auto frontNumericConstant =
       45.0 / (std::numbers::pi * std::pow(smoothingRadius, 6));
 
-  // A complex number is used to to easy access to std::abs() acting as a
-  // euclidean distance functions.
-  std::complex differenceVector = {left.x - right.x, left.y - right.y};
+  Eigen::Map<const Eigen::Vector2d> leftVector(left.data());
+  Eigen::Map<const Eigen::Vector2d> rightVector(right.data());
+
+  auto differenceVector = leftVector - rightVector;
 
   std::array<double, 2> result{};
 
   std::get<0>(result) =
-      frontNumericConstant * (smoothingRadius - std::abs(differenceVector));
+      frontNumericConstant * (smoothingRadius - differenceVector.norm());
   std::get<1>(result) = std::get<0>(result);
 
   return result;

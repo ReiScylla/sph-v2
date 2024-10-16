@@ -18,7 +18,7 @@ void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
   for (auto&& density : densities) {
     // Density is calculated with context of all other particles each frame.
     // Thus reset the value to be recalculated.
-    constexpr auto baselineDensity = 0.0;
+    constexpr auto baselineDensity = 1e-6;
     density.data = baselineDensity;
 
     const auto& currentId = density.id;
@@ -44,10 +44,11 @@ void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
       const auto smoothedWeight = SPH::Calcs::KernelSmooth<0>(
           currentPosition->data, position.data, size.data);
 
-      const std::complex smoothedPreMagnitude = {std::get<0>(smoothedWeight),
-                                                 std::get<1>(smoothedWeight)};
+      // const std::complex smoothedPreMagnitude = {std::get<0>(smoothedWeight),
+      //                                            std::get<1>(smoothedWeight)};
 
-      const auto smoothedScalar = std::abs(smoothedPreMagnitude);
+      // const auto smoothedScalar = std::abs(smoothedPreMagnitude);
+      const auto smoothedScalar = std::get<0>(smoothedWeight);
       density.data += smoothedScalar;
     };
   }

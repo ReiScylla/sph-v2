@@ -1,3 +1,4 @@
+#include <Eigen/Core>
 #include <ranges>
 #include <sph/calcs/integrate.h>
 
@@ -11,10 +12,12 @@ void SPH::Calcs::IntegratePosition(double timestep, Positions positions,
                                    Accelerations accelerations) {
   for (auto&& [position, velocity, acceleration] :
        std::views::zip(positions, velocities, accelerations)) {
-    velocity.data.x += acceleration.data.x * timestep;
-    velocity.data.y += acceleration.data.y * timestep;
+    Eigen::Map<Eigen::Vector2d> positionVector(position.data.data());
+    Eigen::Map<Eigen::Vector2d> velocityVector(velocity.data.data());
+    Eigen::Map<const Eigen::Vector2d> accelerationVector(
+        acceleration.data.data());
 
-    position.data.x += velocity.data.x * timestep;
-    position.data.y += velocity.data.y * timestep;
+    velocityVector += accelerationVector * timestep;
+    positionVector += velocityVector * timestep;
   }
 }

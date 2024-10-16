@@ -26,6 +26,7 @@ target_sources(sph-data
   PRIVATE
   data.h
   uuid.h
+  collision.h
 )
 
 target_link_libraries(sph-data
