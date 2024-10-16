@@ -2,6 +2,8 @@
   "cSpell.words": [
     "backbuffer",
     "bgfx",
+    "cwise",
+    "Eigen",
     "glfw",
     "timestep",
     "vcpkg",
