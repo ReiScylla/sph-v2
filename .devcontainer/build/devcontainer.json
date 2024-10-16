@@ -11,8 +11,12 @@
     "--privileged"
   ],
   "mounts": [
-    "source=/dev/input/,target=/dev/input,type=bind"
+    "source=/dev/input/,target=/dev/input,type=bind",
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached"
   ],
+  "containerEnv": {
+    "DISPLAY": "unix:0"
+  },
   "containerUser": "${localEnv:USER}",
   "customizations": {
     "vscode": {

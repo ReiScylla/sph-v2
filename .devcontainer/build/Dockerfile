@@ -1,6 +1,5 @@
 FROM gcc:14.2.0
 
-
 ARG USERNAME
 ARG GITLAB_API_TOKEN
 
@@ -19,6 +18,7 @@ RUN apt update && \
     libxcursor-dev \
     libxi-dev \
     libxrandr-dev \
+    mesa-utils \
     mono-complete \
     ninja-build \
     pkg-config \
