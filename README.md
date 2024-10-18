@@ -30,6 +30,20 @@ Code is provided as-is and is expected to receive no support.
   - run tests
   - install/package/release binaries
 
+## Initial conditions
+To replicate similar results, the following initial conditions were used. (These numbers were not chosen to be accurate, but were found to provide an observable simulation)
+| Symbol  | Description | Value |
+| ------- | ------------- | ------------- |
+| n | Particle Count |  2048                                 |
+| Δt | Time Step | 0.05s |
+| m | Mass |  5.0g |
+| g | Gravity | -9.81m·s<sup>-2</sup> |
+| μ | Viscosity | 1.0 kg·m<sup>-1</sup>·s<sup>-1</sup> |
+| ρ<sub>0</sub> | Resting Density | 82.0 kg·m<sup>-3</sup> |
+| k | Ideal Gas Stiffness | 50.0 |
+| h | Weighting Radius | 0.7 |
+
+
 ## References
 - https://personal.ems.psu.edu/~fkd/courses/EGEE520/2017Deliverables/SPH_2017.pdf
 - https://royalsocietypublishing.org/doi/10.1098/rspa.2019.0801
