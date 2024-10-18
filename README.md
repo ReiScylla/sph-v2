@@ -47,5 +47,5 @@ To replicate similar results, the following initial conditions were used. (These
 ## References
 - https://personal.ems.psu.edu/~fkd/courses/EGEE520/2017Deliverables/SPH_2017.pdf
 - https://royalsocietypublishing.org/doi/10.1098/rspa.2019.0801
-- https://www.youtube.com/watch?v=SQPCXzqH610
 - https://gafferongames.com/post/integration_basics/
+- https://www10.cs.fau.de/publications/theses/2010/Staubach_BT_2010.pdf
