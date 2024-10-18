@@ -15,7 +15,7 @@ typedef double Size;
 
 typedef std::array<double, 2> Position;
 typedef std::array<double, 2> Velocity;
-typedef std::array<double, 2> Acceleration;
+typedef std::array<double, 2> Force;
 
 template <typename T> struct IDWrapper {
   uuids::uuid id{};

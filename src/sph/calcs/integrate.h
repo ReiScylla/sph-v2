@@ -9,6 +9,6 @@ void IntegratePosition(
     double timestep,
     std::span<SPH::Values::IDWrapper<SPH::Values::Position>> positions,
     std::span<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities,
-    std::span<const SPH::Values::IDWrapper<SPH::Values::Acceleration>>
-        accelerations);
+    std::span<const SPH::Values::IDWrapper<SPH::Values::Force>> forces,
+    std::span<const SPH::Values::IDWrapper<SPH::Values::Density>> densities);
 } // namespace SPH::Calcs

@@ -11,14 +11,15 @@ using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
-                                  Positions positions, Sizes sizes) {
+void SPH::Calcs::CalculateDensity(double restingDensity, Densities densities,
+                                  Masses masses, Positions positions,
+                                  Sizes sizes) {
 
   // Understood that this is n^2. Will optimize later.
   for (auto&& density : densities) {
     // Density is calculated with context of all other particles each frame.
     // Thus reset the value to be recalculated.
-    constexpr auto baselineDensity = 1e-6;
+    constexpr auto baselineDensity = 0.0;
     density.data = baselineDensity;
 
     const auto& currentId = density.id;
@@ -44,12 +45,10 @@ void SPH::Calcs::CalculateDensity(Densities densities, Masses masses,
       const auto smoothedWeight = SPH::Calcs::KernelSmooth<0>(
           currentPosition->data, position.data, size.data);
 
-      // const std::complex smoothedPreMagnitude = {std::get<0>(smoothedWeight),
-      //                                            std::get<1>(smoothedWeight)};
-
-      // const auto smoothedScalar = std::abs(smoothedPreMagnitude);
       const auto smoothedScalar = std::get<0>(smoothedWeight);
       density.data += smoothedScalar;
     };
+    if (density.data == 0.0)
+      density.data = restingDensity;
   }
 }

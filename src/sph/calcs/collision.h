@@ -6,5 +6,5 @@ namespace SPH::Calcs {
 void CheckCollisions(SPH::Collision::Box collisionBox, double timestep,
                      SPH::Values::Position& position,
                      SPH::Values::Velocity& velocity,
-                     SPH::Values::Acceleration& acceleration);
+                     SPH::Values::Force& force);
 } // namespace SPH::Calcs

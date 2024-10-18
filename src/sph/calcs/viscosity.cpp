@@ -6,8 +6,7 @@
 #include <sph/calcs/viscosity.h>
 #include <sph/data.h>
 
-using Accelerations =
-    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>>;
+using Forces = std::span<SPH::Values::IDWrapper<SPH::Values::Force>>;
 using Densities = std::span<const SPH::Values::IDWrapper<SPH::Values::Density>>;
 using Velocities =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Velocity>>;
@@ -16,15 +15,14 @@ using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
-                                     Accelerations accelerations,
+void SPH::Calcs::ApplyViscosityForce(double viscosityConstant, Forces forces,
                                      Densities densities, Velocities velocities,
                                      Masses masses, Positions positions,
                                      Sizes sizes) {
 
-  for (auto&& acceleration : accelerations) {
+  for (auto&& force : forces) {
 
-    const auto currentId = acceleration.id;
+    const auto currentId = force.id;
 
     const auto currentPosition = std::find_if(
         std::begin(positions), std::end(positions),
@@ -51,7 +49,7 @@ void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
     for (const auto [density, velocity, mass, position, size] :
          std::views::zip(densities, velocities, masses, positions, sizes)) {
 
-      Eigen::Map<Eigen::Vector2d> accelerationVector(acceleration.data.data());
+      Eigen::Map<Eigen::Vector2d> forceVector(force.data.data());
       Eigen::Map<const Eigen::Vector2d> currentVelocityVector(
           currentVelocity->data.data());
       Eigen::Map<const Eigen::Vector2d> velocityVector(velocity.data.data());
@@ -68,7 +66,7 @@ void SPH::Calcs::ApplyViscosityForce(double viscosityConstant,
       Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(
           smoothedWeight.data());
 
-      accelerationVector +=
+      forceVector +=
           frontConstant * (velocityTerm.cwiseProduct(smoothedWeightVector));
     }
   }

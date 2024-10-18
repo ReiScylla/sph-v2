@@ -2,11 +2,11 @@
 #include <sph/calcs/gravity.h>
 
 void SPH::Calcs::ApplyGravity(
-    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>> accelerations,
+    double restingDensity,
+    std::span<SPH::Values::IDWrapper<SPH::Values::Force>> forces,
     std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>> masses) {
-  for (auto&& [acceleration, mass] : std::views::zip(accelerations, masses)) {
+  for (auto&& [force, mass] : std::views::zip(forces, masses)) {
 
-    std::get<1>(acceleration.data) +=
-        SPH::Calcs::Constants::Gravity * mass.data;
+    std::get<1>(force.data) += restingDensity * SPH::Calcs::Constants::Gravity;
   }
 }

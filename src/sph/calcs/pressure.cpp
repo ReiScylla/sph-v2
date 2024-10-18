@@ -6,21 +6,19 @@
 #include <sph/calcs/smoothingKernel.h>
 #include <sph/data.h>
 
-using Accelerations =
-    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>>;
+using Forces = std::span<SPH::Values::IDWrapper<SPH::Values::Force>>;
 using Densities = std::span<const SPH::Values::IDWrapper<SPH::Values::Density>>;
 using Masses = std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>>;
 using Positions =
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
 using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
 
-void SPH::Calcs::ApplyPressureForce(double restingDensity,
-                                    Accelerations accelerations,
+void SPH::Calcs::ApplyPressureForce(double restingDensity, Forces forces,
                                     Densities densities, Masses masses,
                                     Positions positions, Sizes sizes) {
 
-  for (auto&& acceleration : accelerations) {
-    const auto currentId = acceleration.id;
+  for (auto&& force : forces) {
+    const auto currentId = force.id;
 
     const auto currentPosition = std::find_if(
         std::begin(positions), std::end(positions),
@@ -47,23 +45,23 @@ void SPH::Calcs::ApplyPressureForce(double restingDensity,
          std::views::zip(densities, masses, positions, sizes) |
              std::views::filter(idNotEqual)) {
 
-      if (density.data != 0.0 && currentDensity->data != 0.0) {
+      if (density.data != 0.0 && currentDensity->data != 0.0 &&
+          currentPosition->data != position.data) {
 
-        // The gradient of the given smoothing kernel is used here.
         const auto smoothedWeight = SPH::Calcs::KernelSmooth<1>(
             currentPosition->data, position.data, size.data);
 
-        Eigen::Map<Eigen::Vector2d> accelerationVector(
-            acceleration.data.data());
+        Eigen::Map<Eigen::Vector2d> forceVector(force.data.data());
         Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(
             smoothedWeight.data());
 
         const auto densityTerm =
-            (currentDensity->data - restingDensity) /
-                std::pow(currentDensity->data, 2) +
-            (density.data - restingDensity) / std::pow(density.data, 2);
+            (50.0 * (currentDensity->data - restingDensity) +
+             50.0 * (density.data - restingDensity)) /
+            2.0;
 
-        accelerationVector = -mass.data * densityTerm * smoothedWeightVector;
+        forceVector -=
+            mass.data * densityTerm / density.data * smoothedWeightVector;
       }
     }
   }

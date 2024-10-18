@@ -5,10 +5,11 @@
 namespace SPH::Calcs {
 namespace Constants {
 // Gravity is provided in the unit meters/second²
-constexpr auto Gravity{9.81};
+constexpr auto Gravity{-9.81};
 } // namespace Constants
 
 void ApplyGravity(
-    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>> accelerations,
+    double restingDensity,
+    std::span<SPH::Values::IDWrapper<SPH::Values::Force>> forces,
     std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>> masses);
 } // namespace SPH::Calcs

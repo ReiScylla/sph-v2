@@ -13,7 +13,7 @@ using SPH::World::World;
 
 void SPH::World::ReservePopulation(World& world, unsigned int size) {
   world.densities.reserve(size);
-  world.accelerations.reserve(size);
+  world.forces.reserve(size);
   world.masses.reserve(size);
   world.positions.reserve(size);
   world.sizes.reserve(size);
@@ -26,7 +26,7 @@ void SPH::World::AddParticle(World& world, SPH::World::Particle&& particle,
   const auto id = generator.Generate();
 
   world.densities.emplace_back(id, 0.0);
-  world.accelerations.emplace_back(id, std::move(particle.acceleration));
+  world.forces.emplace_back(id, std::move(particle.force));
   world.masses.emplace_back(id, std::move(particle.mass));
   world.positions.emplace_back(id, std::move(particle.position));
   world.sizes.emplace_back(id, std::move(particle.size));
@@ -35,28 +35,28 @@ void SPH::World::AddParticle(World& world, SPH::World::Particle&& particle,
 
 void SPH::World::Tick(double timestep, SPH::World::World& world) {
 
-  for (auto&& acceleration : world.accelerations) {
-    acceleration.data = {0.0, 0.0};
+  for (auto&& force : world.forces) {
+    force.data = {0.0, 0.0};
   }
 
-  SPH::Calcs::CalculateDensity(world.densities, world.masses, world.positions,
-                               world.sizes);
+  SPH::Calcs::CalculateDensity(82.0, world.densities, world.masses,
+                               world.positions, world.sizes);
 
-  SPH::Calcs::ApplyPressureForce(1e-6, world.accelerations, world.densities,
+  SPH::Calcs::ApplyPressureForce(82.0, world.forces, world.densities,
                                  world.masses, world.positions, world.sizes);
 
-  // SPH::Calcs::ApplyViscosityForce(2.0, world.accelerations, world.densities,
+  // SPH::Calcs::ApplyViscosityForce(2.0, world.forces, world.densities,
   //                                 world.velocities, world.densities,
   //                                 world.positions, world.densities);
 
-  SPH::Calcs::ApplyGravity(world.accelerations, world.masses);
+  SPH::Calcs::ApplyGravity(82.0, world.forces, world.masses);
 
-  for (auto&& [position, velocity, acceleration] : std::views::zip(
-           world.positions, world.velocities, world.accelerations)) {
+  for (auto&& [position, velocity, forces] :
+       std::views::zip(world.positions, world.velocities, world.forces)) {
     SPH::Calcs::CheckCollisions(world.bounds, timestep, position.data,
-                                velocity.data, acceleration.data);
+                                velocity.data, forces.data);
   }
 
   SPH::Calcs::IntegratePosition(timestep, world.positions, world.velocities,
-                                world.accelerations);
+                                world.forces, world.densities);
 }

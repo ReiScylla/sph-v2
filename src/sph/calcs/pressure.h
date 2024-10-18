@@ -5,7 +5,7 @@ namespace SPH::Calcs {
 
 void ApplyPressureForce(
     double restingDensity,
-    std::span<SPH::Values::IDWrapper<SPH::Values::Acceleration>> accelerations,
+    std::span<SPH::Values::IDWrapper<SPH::Values::Force>> forces,
     std::span<const SPH::Values::IDWrapper<SPH::Values::Density>> densities,
     std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>> masses,
     std::span<const SPH::Values::IDWrapper<SPH::Values::Position>> positions,
