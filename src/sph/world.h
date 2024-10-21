@@ -7,6 +7,12 @@
 
 namespace SPH::World {
 
+struct Parameters {
+  double restDensity{};
+  double gasStiffness{};
+  double viscosityConstant{};
+};
+
 struct World {
   std::vector<SPH::Values::IDWrapper<SPH::Values::Density>> densities{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Force>> forces{};
@@ -31,6 +37,7 @@ void ReservePopulation(World& world, unsigned int size);
 void AddParticle(SPH::World::World& world, Particle&& particle,
                  SPH::data::UUID::Generator& generator);
 
-void Tick(double timestep, SPH::World::World& world);
+void Tick(double timestep, SPH::World::World& world,
+          const Parameters& parameters);
 
 } // namespace SPH::World

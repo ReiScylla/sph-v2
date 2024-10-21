@@ -5,10 +5,8 @@
 namespace SPH::Calcs {
 // Integration using semi-implicit euler integration.
 // https://gafferongames.com/post/integration_basics/
-void IntegratePosition(
-    double timestep,
-    std::span<SPH::Values::IDWrapper<SPH::Values::Position>> positions,
-    std::span<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities,
-    std::span<const SPH::Values::IDWrapper<SPH::Values::Force>> forces,
-    std::span<const SPH::Values::IDWrapper<SPH::Values::Density>> densities);
+void IntegratePosition(double timestep, SPH::Values::Position& positions,
+                       SPH::Values::Velocity& velocities,
+                       const SPH::Values::Force& forces,
+                       const SPH::Values::Density& densities);
 } // namespace SPH::Calcs

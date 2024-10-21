@@ -24,8 +24,8 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
     SPH::World::Particle particle;
     particle.position[0] = randomX(rng);
     particle.position[1] = randomY(rng);
-    particle.mass = 5.0;
-    particle.size = 0.7;
+    particle.mass = 0.02;
+    particle.size = 1.0;
     result.push_back(std::move(particle));
   }
   return result;
@@ -33,18 +33,28 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
 
 // :3
 int main() {
+  // constexpr auto restDensity{998.29};
+  constexpr auto restDensity{1.61641739078};
+
+  constexpr auto gasStiffness{3.0};
+  constexpr auto viscosityConstant{3.5};
+
+  SPH::World::Parameters parameters{.restDensity = restDensity,
+                                    .gasStiffness = gasStiffness,
+                                    .viscosityConstant = viscosityConstant};
+
   SPH::World::World world{};
   SPH::data::UUID::Generator uuidGenerator{};
 
-  constexpr auto particleCount = 100u;
-  auto particles = CreateParticles({0.5, 0.5, 200.0, 200.0}, particleCount);
+  constexpr auto particleCount = 200u;
+  auto particles = CreateParticles({0.5, 0.5, 5.0, 5.0}, particleCount);
   SPH::World::ReservePopulation(world, particleCount);
 
   for (auto& particle : particles) {
     SPH::World::AddParticle(world, std::move(particle), uuidGenerator);
   }
 
-  world.bounds = {0.0, 0.0, 800.0, 600.0};
+  world.bounds = {0.0, 0.0, 80.0, 60.0};
 
   Rendering::WindowProperties windowProperties{};
 
@@ -54,9 +64,9 @@ int main() {
   circle.setFillColor(sf::Color::Magenta);
   circle.setRadius(3.0f);
 
-  constexpr auto worldScaleFactor = 1.0;
+  constexpr auto worldScaleFactor = 10.0;
 
-  renderer.drawCall = [&world, &circle](auto& window) {
+  renderer.drawCall = [&world, &parameters, &circle](auto& window) {
     for (const auto& [position, size] :
          std::views::zip(world.positions, world.sizes)) {
       // circle.setRadius(static_cast<float>(size.data * worldScaleFactor));
@@ -73,7 +83,7 @@ int main() {
                                     static_cast<uint8_t>(idBytes[2])));
       window.draw(circle);
     }
-    SPH::World::Tick(0.05, world);
+    SPH::World::Tick(0.01, world, parameters);
   };
 
   Rendering::Run(renderer);

@@ -6,63 +6,43 @@
 #include <sph/calcs/smoothingKernel.h>
 #include <sph/data.h>
 
-using Forces = std::span<SPH::Values::IDWrapper<SPH::Values::Force>>;
-using Densities = std::span<const SPH::Values::IDWrapper<SPH::Values::Density>>;
-using Masses = std::span<const SPH::Values::IDWrapper<SPH::Values::Mass>>;
-using Positions =
-    std::span<const SPH::Values::IDWrapper<SPH::Values::Position>>;
-using Sizes = std::span<const SPH::Values::IDWrapper<SPH::Values::Size>>;
+using SPH::Values::Density;
+using SPH::Values::Force;
+using SPH::Values::Mass;
+using SPH::Values::Position;
+using SPH::Values::Size;
 
-void SPH::Calcs::ApplyPressureForce(double restingDensity, Forces forces,
-                                    Densities densities, Masses masses,
-                                    Positions positions, Sizes sizes) {
+void SPH::Calcs::ApplyPressureForce(double restingDensity, double gasStiffness,
+                                    Force& force,
+                                    const Position& currentPosition,
+                                    const Density& currentDensity,
+                                    const Density& density, const Mass& mass,
+                                    const Position& position,
+                                    const Size& size) {
 
-  for (auto&& force : forces) {
-    const auto currentId = force.id;
-
-    const auto currentPosition = std::find_if(
-        std::begin(positions), std::end(positions),
-        [currentId](const auto& other) { return other.id == currentId; });
-    if (currentPosition == std::end(positions)) {
-      std::print("Invalid ID provided");
-      return;
-    }
-    const auto currentDensity = std::find_if(
-        std::begin(densities), std::end(densities),
-        [currentId](const auto& other) { return other.id == currentId; });
-    if (currentDensity == std::end(densities)) {
-      std::print("Invalid ID provided");
-      return;
-    }
-
-    const auto idNotEqual = [currentId](auto other) {
-      return std::get<0>(other).id != currentId &&
-             std::get<1>(other).id != currentId &&
-             std::get<2>(other).id != currentId;
-    };
-
-    for (const auto [density, mass, position, size] :
-         std::views::zip(densities, masses, positions, sizes) |
-             std::views::filter(idNotEqual)) {
-
-      if (density.data != 0.0 && currentDensity->data != 0.0 &&
-          currentPosition->data != position.data) {
-
-        const auto smoothedWeight = SPH::Calcs::KernelSmooth<1>(
-            currentPosition->data, position.data, size.data);
-
-        Eigen::Map<Eigen::Vector2d> forceVector(force.data.data());
-        Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(
-            smoothedWeight.data());
-
-        const auto densityTerm =
-            (50.0 * (currentDensity->data - restingDensity) +
-             50.0 * (density.data - restingDensity)) /
-            2.0;
-
-        forceVector -=
-            mass.data * densityTerm / density.data * smoothedWeightVector;
-      }
-    }
+  if (density == 0.0 || currentDensity == 0.0) {
+    return;
   }
+
+  Eigen::Map<const Eigen::Vector2d> currentPositionVector(
+      currentPosition.data());
+  Eigen::Map<const Eigen::Vector2d> positionVector(position.data());
+
+  const auto differenceVector = currentPositionVector - positionVector;
+
+  if (differenceVector.norm() > size) {
+    return;
+  }
+
+  const auto smoothedWeight =
+      SPH::Calcs::KernelSmooth<1>(currentPosition, position, size);
+
+  Eigen::Map<Eigen::Vector2d> forceVector(force.data());
+  Eigen::Map<const Eigen::Vector2d> smoothedWeightVector(smoothedWeight.data());
+
+  const auto densityTerm = (gasStiffness * (currentDensity - restingDensity) +
+                            gasStiffness * (density - restingDensity)) /
+                           2.0;
+
+  forceVector -= densityTerm * mass / density * smoothedWeightVector;
 }
