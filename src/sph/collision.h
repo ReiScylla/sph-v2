@@ -1,11 +1,12 @@
 #pragma once
 
+#include <sph/data.h>
+
 namespace SPH::Collision {
 
-struct Box {
-  double minX{};
-  double minY{};
-  double maxX{};
-  double maxY{};
+struct Sphere {
+  SPH::Values::Position position{};
+  double radius{};
 };
+
 } // namespace SPH::Collision

@@ -77,11 +77,11 @@ void SPH::World::Tick(double timestep, SPH::World::World& world,
 
     SPH::Calcs::ApplyGravity(parameters.restDensity, currentForce.data);
 
-    SPH::Calcs::CheckCollisions(world.bounds, timestep, currentPosition.data,
-                                currentVelocity.data, currentForce.data);
-
     SPH::Calcs::IntegratePosition(timestep, currentPosition.data,
                                   currentVelocity.data, currentForce.data,
                                   currentDensity.data);
+
+    SPH::Calcs::fixCollisions(currentPosition.data, currentVelocity.data,
+                              world.collider);
   }
 }

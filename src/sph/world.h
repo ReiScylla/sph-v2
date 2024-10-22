@@ -21,7 +21,7 @@ struct World {
   std::vector<SPH::Values::IDWrapper<SPH::Values::Velocity>> velocities{};
   std::vector<SPH::Values::IDWrapper<SPH::Values::Size>> sizes{};
 
-  SPH::Collision::Box bounds{};
+  SPH::Collision::Sphere collider{};
 };
 
 struct Particle {
