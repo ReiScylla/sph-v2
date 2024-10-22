@@ -1,3 +1,4 @@
+#include <numbers>
 #include <print>
 #include <random>
 #include <ranges>
@@ -25,7 +26,7 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
     particle.position[0] = randomX(rng);
     particle.position[1] = randomY(rng);
     particle.mass = 0.02;
-    particle.size = 1.0;
+    particle.size = 0.0457;
     result.push_back(std::move(particle));
   }
   return result;
@@ -33,9 +34,7 @@ std::vector<SPH::World::Particle> CreateParticles(Bounds bounds,
 
 // :3
 int main() {
-  // constexpr auto restDensity{998.29};
-  constexpr auto restDensity{1.61641739078};
-
+  constexpr auto restDensity{998.29};
   constexpr auto gasStiffness{3.0};
   constexpr auto viscosityConstant{3.5};
 
@@ -46,30 +45,51 @@ int main() {
   SPH::World::World world{};
   SPH::data::UUID::Generator uuidGenerator{};
 
-  constexpr auto particleCount = 200u;
-  auto particles = CreateParticles({0.5, 0.5, 5.0, 5.0}, particleCount);
+  constexpr auto particleCount = 100u;
+  auto particles = CreateParticles({4.5, 2.5, 5.5, 3.5}, particleCount);
   SPH::World::ReservePopulation(world, particleCount);
 
   for (auto& particle : particles) {
     SPH::World::AddParticle(world, std::move(particle), uuidGenerator);
   }
 
-  world.bounds = {0.0, 0.0, 80.0, 60.0};
+  SPH::Collision::Sphere collider{};
+  collider.position = {4.0, 3.0};
+  collider.radius = 2.0;
+
+  world.collider = collider;
 
   Rendering::WindowProperties windowProperties{};
+  windowProperties.width = 800;
+  windowProperties.height = 600;
 
   Rendering::Renderer renderer(std::move(windowProperties));
 
+  const auto particleRadius =
+      pow(3.0 * .02 / (4.0 * std::numbers::pi * restDensity), 1.0 / 3.0);
   sf::CircleShape circle{};
   circle.setFillColor(sf::Color::Magenta);
-  circle.setRadius(3.0f);
 
-  constexpr auto worldScaleFactor = 10.0;
+  constexpr auto worldScaleFactor = 100.0;
 
-  renderer.drawCall = [&world, &parameters, &circle](auto& window) {
+  sf::CircleShape colliderShape{};
+  colliderShape.setRadius(
+      static_cast<float>(worldScaleFactor * collider.radius));
+  colliderShape.setPosition(
+      static_cast<float>(worldScaleFactor * std::get<0>(collider.position)),
+      static_cast<float>(worldScaleFactor * std::get<1>(collider.position)));
+  colliderShape.setOutlineThickness(1.0f);
+  colliderShape.setFillColor({0x00, 0x00, 0x00, 0x00});
+  colliderShape.setOrigin(
+      static_cast<float>(worldScaleFactor * collider.radius),
+      static_cast<float>(worldScaleFactor * collider.radius));
+
+  circle.setRadius(particleRadius * worldScaleFactor);
+
+  renderer.drawCall = [&world, &parameters, &circle,
+                       &colliderShape](auto& window) {
     for (const auto& [position, size] :
          std::views::zip(world.positions, world.sizes)) {
-      // circle.setRadius(static_cast<float>(size.data * worldScaleFactor));
       circle.setOrigin(static_cast<float>(size.data * worldScaleFactor / 2.0),
                        static_cast<float>(size.data * worldScaleFactor / 2.0));
       circle.setPosition(
@@ -82,6 +102,8 @@ int main() {
                                     static_cast<uint8_t>(idBytes[1]),
                                     static_cast<uint8_t>(idBytes[2])));
       window.draw(circle);
+
+      window.draw(colliderShape);
     }
     SPH::World::Tick(0.01, world, parameters);
   };
