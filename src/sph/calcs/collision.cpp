@@ -1,48 +1,47 @@
 
+#include <Eigen/Core>
 #include <sph/calcs/collision.h>
 
-void SPH::Calcs::CheckCollisions(SPH::Collision::Box collisionBox,
-                                 double timestep,
-                                 SPH::Values::Position& position,
-                                 SPH::Values::Velocity& velocity,
-                                 SPH::Values::Force& force) {
+void SPH::Calcs::fixCollisions(SPH::Values::Position& position,
+                               SPH::Values::Velocity& velocity,
+                               const SPH::Collision::Sphere& collider) {
+  const auto collision = checkCollision(position, collider);
+  if (not collision.has_value()) {
+    return;
+  }
 
-  Eigen::Map<Eigen::Vector2d> positionVector(position.data());
+  position = collision->contactPoint;
+
   Eigen::Map<Eigen::Vector2d> velocityVector(velocity.data());
-  Eigen::Map<Eigen::Vector2d> forceVector(force.data());
+  Eigen::Map<const Eigen::Vector2d> surfaceNormal(
+      collision->surfaceNormal.data());
 
-  const auto futurePositionVector = positionVector + velocityVector * timestep;
+  velocityVector = velocityVector -
+                   2.0 * (velocityVector.dot(surfaceNormal)) * surfaceNormal;
+}
 
-  // Check left bound
-  if (std::signbit(positionVector.x() - collisionBox.minX) !=
-      std::signbit(futurePositionVector.x() - collisionBox.minX)) {
-    positionVector.x() = -positionVector.x() + 2.0 * collisionBox.minX;
-    forceVector.x() *= -1.0;
-    velocityVector.x() *= -1.0;
+std::optional<SPH::Calcs::Collision>
+SPH::Calcs::checkCollision(const SPH::Values::Position& position,
+                           const SPH::Collision::Sphere& collider) {
+
+  Eigen::Map<const Eigen::Vector2d> positionVector(position.data());
+  Eigen::Map<const Eigen::Vector2d> centerVector(collider.position.data());
+
+  const auto relativePosition = positionVector - centerVector;
+  const auto distance = relativePosition.norm();
+
+  if (distance >= collider.radius) {
+    return std::nullopt;
   }
 
-  // Check right bound
-  if (std::signbit(positionVector.x() - collisionBox.maxX) !=
-      std::signbit(futurePositionVector.x() - collisionBox.maxX)) {
-    positionVector.x() = -positionVector.x() + 2.0 * collisionBox.maxX;
-    forceVector.x() *= -1.0;
-    velocityVector.x() *= -1.0;
-  }
+  SPH::Calcs::Collision collision{};
+  Eigen::Map<Eigen::Vector2d> contactPoint(collision.contactPoint.data());
+  contactPoint = centerVector + collider.radius * relativePosition.normalized();
 
-  // Check lower bound
-  if (std::signbit(positionVector.y() - collisionBox.minY) !=
-      std::signbit(futurePositionVector.y() - collisionBox.minY)) {
-    positionVector.y() = -positionVector.y() + 2.0 * collisionBox.minY;
+  Eigen::Map<Eigen::Vector2d> surfaceNormal(collision.surfaceNormal.data());
+  surfaceNormal = (centerVector - contactPoint).normalized();
 
-    forceVector.y() *= -1.0;
-    velocityVector.y() *= -1.0;
-  }
+  collision.contactDepth = distance - collider.radius;
 
-  // Check upper bound
-  if (std::signbit(positionVector.y() - collisionBox.maxY) !=
-      std::signbit(futurePositionVector.y() - collisionBox.maxY)) {
-    positionVector.y() = -positionVector.y() + 2.0 * collisionBox.maxY;
-    forceVector.y() *= -1.0;
-    velocityVector.y() *= -1.0;
-  }
+  return collision;
 }
