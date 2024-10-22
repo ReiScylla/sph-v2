@@ -28,12 +28,6 @@ void SPH::Calcs::ApplyPressureForce(double restingDensity, double gasStiffness,
       currentPosition.data());
   Eigen::Map<const Eigen::Vector2d> positionVector(position.data());
 
-  const auto differenceVector = currentPositionVector - positionVector;
-
-  if (differenceVector.norm() > size) {
-    return;
-  }
-
   const auto smoothedWeight =
       SPH::Calcs::KernelSmooth<1>(currentPosition, position, size);
 
