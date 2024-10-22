@@ -61,6 +61,9 @@ SPH::Calcs::KernelSmooth<1>(const SPH::Values::Position& left,
   Eigen::Map<const Eigen::Vector2d> rightVector(right.data());
 
   const auto differenceVector = leftVector - rightVector;
+  if (differenceVector.norm() > smoothingRadius) {
+    return {};
+  }
 
   std::array<double, 2> result{};
   Eigen::Map<Eigen::Vector2d> resultVector(result.data());
@@ -90,7 +93,11 @@ SPH::Calcs::KernelSmooth<2>(const SPH::Values::Position& left,
   Eigen::Map<const Eigen::Vector2d> leftVector(left.data());
   Eigen::Map<const Eigen::Vector2d> rightVector(right.data());
 
-  auto differenceVector = leftVector - rightVector;
+  const auto differenceVector = leftVector - rightVector;
+  if (differenceVector.norm() > smoothingRadius) {
+    return {};
+  }
+
   std::array<double, 2> result{};
 
   std::get<0>(result) =
