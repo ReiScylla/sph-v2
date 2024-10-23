@@ -57,23 +57,23 @@ void SPH::World::Tick(double timestep, SPH::World::World& world,
        std::views::zip(world.forces, world.masses, world.densities,
                        world.positions, world.velocities)) {
 
-    const auto idNotEqual = [&currentForce](auto other) {
-      return std::get<0>(other).id != currentForce.id &&
-             std::get<1>(other).id != currentForce.id &&
-             std::get<2>(other).id != currentForce.id &&
-             std::get<3>(other).id != currentForce.id;
-    };
+    // const auto idNotEqual = [&currentForce](auto other) {
+    //   return std::get<0>(other).id != currentForce.id &&
+    //          std::get<1>(other).id != currentForce.id &&
+    //          std::get<2>(other).id != currentForce.id &&
+    //          std::get<3>(other).id != currentForce.id;
+    // };
 
-    for (auto&& [density, mass, size, position] :
-         std::views::zip(world.densities, world.masses, world.sizes,
-                         world.positions) |
-             std::views::filter(idNotEqual)) {
+    // for (auto&& [density, mass, size, position] :
+    //      std::views::zip(world.densities, world.masses, world.sizes,
+    //                      world.positions) |
+    //          std::views::filter(idNotEqual)) {
 
-      SPH::Calcs::ApplyPressureForce(
-          parameters.restDensity, parameters.gasStiffness, currentForce.data,
-          currentPosition.data, currentDensity.data, density.data, mass.data,
-          position.data, size.data);
-    }
+    //   SPH::Calcs::ApplyPressureForce(
+    //       parameters.restDensity, parameters.gasStiffness, currentForce.data,
+    //       currentPosition.data, currentDensity.data, density.data, mass.data,
+    //       position.data, size.data);
+    // }
 
     SPH::Calcs::ApplyGravity(parameters.restDensity, currentForce.data);
 
@@ -81,7 +81,8 @@ void SPH::World::Tick(double timestep, SPH::World::World& world,
                                   currentVelocity.data, currentForce.data,
                                   currentDensity.data);
 
-    SPH::Calcs::fixCollisions(currentPosition.data, currentVelocity.data,
+    SPH::Calcs::fixCollisions(parameters.restitutionConstant,
+                              currentPosition.data, currentVelocity.data,
                               world.collider);
   }
 }
