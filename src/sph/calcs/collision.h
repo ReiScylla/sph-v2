@@ -9,7 +9,7 @@ struct Collision {
   std::array<double, 2> surfaceNormal{};
 };
 
-void fixCollisions(SPH::Values::Position& position,
+void fixCollisions(double restitutionConstant, SPH::Values::Position& position,
                    SPH::Values::Velocity& velocity,
                    const SPH::Collision::Sphere& collider);
 

@@ -2,11 +2,16 @@
 #include <Eigen/Core>
 #include <sph/calcs/collision.h>
 
-void SPH::Calcs::fixCollisions(SPH::Values::Position& position,
+void SPH::Calcs::fixCollisions(double restitutionConstant,
+                               SPH::Values::Position& position,
                                SPH::Values::Velocity& velocity,
                                const SPH::Collision::Sphere& collider) {
   const auto collision = checkCollision(position, collider);
   if (not collision.has_value()) {
+    return;
+  }
+
+  if (restitutionConstant < 0.0 or restitutionConstant > 1.0) {
     return;
   }
 
@@ -16,8 +21,9 @@ void SPH::Calcs::fixCollisions(SPH::Values::Position& position,
   Eigen::Map<const Eigen::Vector2d> surfaceNormal(
       collision->surfaceNormal.data());
 
-  velocityVector = velocityVector -
-                   2.0 * (velocityVector.dot(surfaceNormal)) * surfaceNormal;
+  velocityVector = velocityVector - (1.0 + restitutionConstant) *
+                                        (velocityVector.dot(surfaceNormal)) *
+                                        surfaceNormal;
 }
 
 std::optional<SPH::Calcs::Collision>
@@ -30,7 +36,7 @@ SPH::Calcs::checkCollision(const SPH::Values::Position& position,
   const auto relativePosition = positionVector - centerVector;
   const auto distance = relativePosition.norm();
 
-  if (distance >= collider.radius) {
+  if (distance <= collider.radius) {
     return std::nullopt;
   }
 
