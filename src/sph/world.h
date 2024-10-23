@@ -11,6 +11,7 @@ struct Parameters {
   double restDensity{};
   double gasStiffness{};
   double viscosityConstant{};
+  double restitutionConstant{1.0};
 };
 
 struct World {
