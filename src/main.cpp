@@ -37,15 +37,17 @@ int main() {
   constexpr auto restDensity{998.29};
   constexpr auto gasStiffness{3.0};
   constexpr auto viscosityConstant{3.5};
+  constexpr auto restitutionConstant{0.0};
 
   SPH::World::Parameters parameters{.restDensity = restDensity,
                                     .gasStiffness = gasStiffness,
-                                    .viscosityConstant = viscosityConstant};
+                                    .viscosityConstant = viscosityConstant,
+                                    .restitutionConstant = restitutionConstant};
 
   SPH::World::World world{};
   SPH::data::UUID::Generator uuidGenerator{};
 
-  constexpr auto particleCount = 100u;
+  constexpr auto particleCount = 10u;
   auto particles = CreateParticles({4.5, 2.5, 5.5, 3.5}, particleCount);
   SPH::World::ReservePopulation(world, particleCount);
 
@@ -104,13 +106,13 @@ int main() {
       circle.setOutlineThickness(
           static_cast<float>(worldScaleFactor * (0.0457 - particleRadius)));
       circle.setOutlineColor({static_cast<uint8_t>(idBytes[0]),
-                                    static_cast<uint8_t>(idBytes[1]),
+                              static_cast<uint8_t>(idBytes[1]),
                               static_cast<uint8_t>(idBytes[2]), 0x40});
       window.draw(circle);
 
       // window.draw(colliderShape);
     }
-    SPH::World::Tick(0.01, world, parameters);
+    SPH::World::Tick(0.005, world, parameters);
   };
 
   Rendering::Run(renderer);
