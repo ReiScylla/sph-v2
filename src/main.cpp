@@ -86,8 +86,8 @@ int main() {
 
   circle.setRadius(particleRadius * worldScaleFactor);
 
-  renderer.drawCall = [&world, &parameters, &circle,
-                       &colliderShape](auto& window) {
+  renderer.drawCall = [&world, &parameters, &circle, &colliderShape,
+                       &particleRadius](auto& window) {
     for (const auto& [position, size] :
          std::views::zip(world.positions, world.sizes)) {
       circle.setOrigin(static_cast<float>(size.data * worldScaleFactor / 2.0),
@@ -98,12 +98,17 @@ int main() {
 
       // Set the particle color to a pseudo-random value.
       const auto idBytes = position.id.as_bytes();
-      circle.setFillColor(sf::Color(static_cast<uint8_t>(idBytes[0]),
+      circle.setFillColor({static_cast<uint8_t>(idBytes[0]),
+                           static_cast<uint8_t>(idBytes[1]),
+                           static_cast<uint8_t>(idBytes[2])});
+      circle.setOutlineThickness(
+          static_cast<float>(worldScaleFactor * (0.0457 - particleRadius)));
+      circle.setOutlineColor({static_cast<uint8_t>(idBytes[0]),
                                     static_cast<uint8_t>(idBytes[1]),
-                                    static_cast<uint8_t>(idBytes[2])));
+                              static_cast<uint8_t>(idBytes[2]), 0x40});
       window.draw(circle);
 
-      window.draw(colliderShape);
+      // window.draw(colliderShape);
     }
     SPH::World::Tick(0.01, world, parameters);
   };
